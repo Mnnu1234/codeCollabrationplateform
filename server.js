@@ -16,8 +16,103 @@ const io = socketIo(server, {
   pingInterval: 25000,
 });
 
+// Middleware
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
 // Serve static files from the React app
 app.use(express.static(path.join(__dirname, "build")));
+
+// Serve uploaded files
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// Configure multer for file uploads
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, 'uploads/');
+  },
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + '-' + file.originalname);
+  }
+});
+const upload = multer({ storage: storage });
+
+// API Routes
+// Get products
+app.get('/api/products', (req, res) => {
+  // Sample product data (in a real app, this would come from a database)
+  const products = [
+    {
+      id: 1,
+      name: 'Paracetamol 500mg',
+      category: 'Pain Relief',
+      price: 25,
+      description: 'Effective pain relief and fever reducer',
+      prescriptionRequired: false,
+      dosage: '500mg',
+      brand: 'Generic'
+    },
+    {
+      id: 2,
+      name: 'Amoxicillin 500mg',
+      category: 'Antibiotics',
+      price: 85,
+      description: 'Broad-spectrum antibiotic for bacterial infections',
+      prescriptionRequired: true,
+      dosage: '500mg',
+      brand: 'Generic'
+    },
+    {
+      id: 3,
+      name: 'Vitamin D3 60K',
+      category: 'Supplements',
+      price: 120,
+      description: 'High-strength vitamin D supplement',
+      prescriptionRequired: false,
+      dosage: '60,000 IU',
+      brand: 'Sun Pharma'
+    }
+  ];
+  res.json(products);
+});
+
+// Handle prescription upload
+app.post('/api/upload-prescription', upload.single('prescription'), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: 'No file uploaded' });
+  }
+
+  // In a real app, you'd save this to a database and notify admin
+  console.log('Prescription uploaded:', req.file.filename);
+
+  res.json({
+    message: 'Prescription uploaded successfully',
+    filename: req.file.filename,
+    orderId: 'PH' + Date.now()
+  });
+});
+
+// Handle contact form
+app.post('/api/contact', (req, res) => {
+  const { name, email, phone, subject, message } = req.body;
+
+  // In a real app, you'd save this to a database and send email
+  console.log('Contact form submission:', { name, email, phone, subject, message });
+
+  res.json({ message: 'Message sent successfully' });
+});
+
+// Handle login (basic implementation)
+app.post('/api/login', (req, res) => {
+  const { email, password } = req.body;
+
+  // Basic validation (in a real app, check against database)
+  if (email && password) {
+    res.json({ message: 'Login successful', token: 'sample-token' });
+  } else {
+    res.status(400).json({ error: 'Invalid credentials' });
+  }
+});
 
 // Fallback to index.html for all other routes
 app.get("*", (req, res) => {

@@ -1,71 +1,41 @@
-import { useEffect, useState } from "react";
-import "./App.css";
-import Landing from "./components/Landing";
-import { useCollaboration } from "./contexts/CollaborationContext";
-import { ToastContainer } from "react-toastify";
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import Header from './components/Header';
+import Footer from './components/Footer';
+import Home from './pages/Home';
+import About from './pages/About';
+import Products from './pages/Products';
+import UploadPrescription from './pages/UploadPrescription';
+import Services from './pages/Services';
+import Offers from './pages/Offers';
+import Contact from './pages/Contact';
+import Privacy from './pages/Privacy';
+import Login from './pages/Login';
+import Admin from './pages/Admin';
+import './App.css';
 
 function App() {
-  const { joinSession, connected, socket } = useCollaboration();
-  const [connectionError, setConnectionError] = useState(false);
-
-  // Check connection status
-  useEffect(() => {
-    let checkTimer;
-
-    // Give the socket time to connect
-    const timeout = setTimeout(() => {
-      if (!connected && socket) {
-        console.error("WebSocket connection failed to establish");
-        setConnectionError(true);
-      }
-    }, 5000);
-
-    return () => {
-      clearTimeout(timeout);
-      if (checkTimer) clearInterval(checkTimer);
-    };
-  }, [connected, socket]);
-
-  // Reset error state when connection is established
-  useEffect(() => {
-    if (connected) {
-      setConnectionError(false);
-    }
-  }, [connected]);
-
-  // Check for session ID in URL parameters
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const sessionId = params.get("session");
-
-    if (sessionId && connected) {
-      // Join the session if the ID is in the URL
-      joinSession(sessionId);
-
-      // Remove the parameter from the URL to avoid rejoining on refresh
-      const url = new URL(window.location);
-      url.searchParams.delete("session");
-      window.history.replaceState({}, "", url);
-    }
-  }, [joinSession, connected]);
-
   return (
-    <>
-      {connectionError && (
-        <div className="bg-red-600 text-white p-2 text-center">
-          Could not connect to collaboration server. Real-time collaboration
-          features may not work.
-        </div>
-      )}
-      <Landing />
-      <ToastContainer
-        position="bottom-right"
-        autoClose={3000}
-        hideProgressBar={false}
-        closeOnClick
-        draggable
-      />
-    </>
+    <Router>
+      <div className="min-h-screen bg-gray-50">
+        <Header />
+        <main className="flex-grow">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/products" element={<Products />} />
+            <Route path="/upload-prescription" element={<UploadPrescription />} />
+            <Route path="/services" element={<Services />} />
+            <Route path="/offers" element={<Offers />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/admin" element={<Admin />} />
+          </Routes>
+        </main>
+        <Footer />
+      </div>
+    </Router>
   );
 }
 
